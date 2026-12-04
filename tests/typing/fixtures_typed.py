@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Callable, TypedDict
 
-from agentstudio_extension import Context, ParamsT, ResultT, TypedHandler, serve
+from py_sdk import Context, ParamsT, ResultT, TypedHandler, serve
 
 
 class EchoParams(TypedDict):

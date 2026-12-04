@@ -7,9 +7,9 @@ import time
 
 import pytest
 
-from agentstudio_extension.errors import METHOD_NOT_FOUND, TIMEOUT, RpcError
-from agentstudio_extension.host import HostClient
-from agentstudio_extension.llm import LLMChatRequest, chat, models
+from py_sdk.errors import METHOD_NOT_FOUND, TIMEOUT, RpcError
+from py_sdk.host import HostClient
+from py_sdk.llm import LLMChatRequest, chat, models
 
 
 class FakeWriter:

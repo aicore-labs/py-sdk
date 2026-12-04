@@ -1,8 +1,8 @@
 """Real subprocess tests: stdout protection, exit codes and stderr reporting.
 
-These run ``sys.executable -c`` with ``PYTHONPATH`` pointing at ``src`` so the
-stdout redirect (``os.dup`` + ``os.dup2``) is exercised on the real file
-descriptors instead of an injected stream.
+These run ``sys.executable -c`` with ``PYTHONPATH`` pointing at the repository
+root so the stdout redirect (``os.dup`` + ``os.dup2``) is exercised on the real
+file descriptors instead of an injected stream.
 """
 
 from __future__ import annotations
@@ -14,13 +14,13 @@ import sys
 import textwrap
 from pathlib import Path
 
-SRC_ROOT = Path(__file__).resolve().parents[1] / "src"
+SDK_ROOT = Path(__file__).resolve().parents[1]
 
 NOISY_EXTENSION = textwrap.dedent(
     """
     import sys
 
-    from agentstudio_extension import serve
+    from py_sdk import serve
 
     @serve.handler("noisy")
     def noisy(ctx, params):
@@ -34,7 +34,7 @@ NOISY_EXTENSION = textwrap.dedent(
 
 MISMATCH_EXTENSION = textwrap.dedent(
     """
-    from agentstudio_extension import serve
+    from py_sdk import serve
 
     serve.run()
     """
@@ -43,7 +43,7 @@ MISMATCH_EXTENSION = textwrap.dedent(
 
 def run_extension(script, frames, timeout=30):
     env = dict(os.environ)
-    env["PYTHONPATH"] = str(SRC_ROOT)
+    env["PYTHONPATH"] = str(SDK_ROOT)
     lines = [frame if isinstance(frame, str) else json.dumps(frame) for frame in frames]
     payload = ("\n".join(lines) + "\n").encode("utf-8")
     return subprocess.run(
@@ -102,8 +102,8 @@ def test_fatal_oversized_frame_exits_non_zero():
 
 def test_package_exports_the_documented_names():
     env = dict(os.environ)
-    env["PYTHONPATH"] = str(SRC_ROOT)
-    code = "import agentstudio_extension as m; print(','.join(sorted(m.__all__)))"
+    env["PYTHONPATH"] = str(SDK_ROOT)
+    code = "import py_sdk as m; print(','.join(sorted(m.__all__)))"
     completed = subprocess.run([sys.executable, "-c", code], capture_output=True, env=env, timeout=30)
 
     assert completed.returncode == 0

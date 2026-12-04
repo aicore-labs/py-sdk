@@ -1,4 +1,4 @@
-# agentstudio-extension (Python)
+# py-sdk (Python)
 
 Zero-dependency Python SDK for an Agent Studio **extension process** speaking
 [as-ext v1](protocol/as-ext-v1.md) over stdio NDJSON. Python 3.10+.
@@ -10,15 +10,16 @@ in `initialize.params.capabilities.hostRequests` (V1: `host/llm.models`,
 ## Install
 
 ```bash
-pip install -e .          # or: pip install agentstudio-extension
+pip install -e .          # or: pip install py-sdk
 ```
 
-Without installing, put `src` on `PYTHONPATH`.
+Without installing, put the repository root (the directory containing `py_sdk/`)
+on `PYTHONPATH`.
 
 ## Quick start
 
 ```python
-from agentstudio_extension import serve
+from py_sdk import serve
 
 @serve.handler("quotes.snapshot")
 def snapshot(ctx, params):
@@ -43,8 +44,8 @@ Handler names must match `process.bridge.methods`. Reserved names (`initialize`,
 A handler returns any JSON-serialisable value, or raises `RpcError`:
 
 ```python
-from agentstudio_extension import RpcError
-from agentstudio_extension.errors import business
+from py_sdk import RpcError
+from py_sdk.errors import business
 
 raise RpcError(-32602, "invalid params")            # protocol code
 raise business(-32011, "quota exceeded", {"limit": 10})   # -32010 and below
@@ -58,7 +59,7 @@ and annotate the handler: `@serve.handler` returns the decorated function with i
 own signature, so mypy and pyright keep seeing the precise types instead of `Any`.
 
 ```python
-from agentstudio_extension import Context, RpcError, serve
+from py_sdk import Context, RpcError, serve
 from _types import EchoParams, EchoResult      # generated, one TypedDict per type
 
 @serve.handler("echo")
@@ -78,7 +79,7 @@ def echo(ctx: Context, params: EchoParams) -> EchoResult:
 - `async def` handlers type-check but the dispatcher is synchronous: the coroutine
   is never awaited and cannot be serialised, so the call answers `-32603`.
 
-`python -m mypy` checks `src` plus `tests/typing` under the `[tool.mypy]` settings
+`python -m mypy` checks `py_sdk` plus `tests/typing` under the `[tool.mypy]` settings
 in `pyproject.toml`.
 
 ## `print` and stdout
@@ -169,7 +170,7 @@ with `AGENT_STUDIO_EXTENSION_TOKEN`.
 ## Testing your handlers in-process
 
 ```python
-from agentstudio_extension.testing import run_session
+from py_sdk.testing import run_session
 
 result = run_session(
     {"quotes.snapshot": snapshot},
@@ -196,7 +197,7 @@ failures.
 ## Layout
 
 ```
-src/agentstudio_extension/
+py_sdk/
   server.py     stdio loop, lifecycle, stdout protection, serve/run
   rpc.py        pending map, worker pool, $/cancel
   framing.py    NDJSON reader/writer and frame classification

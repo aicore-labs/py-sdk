@@ -17,10 +17,10 @@ from pathlib import Path
 
 import pytest
 
-SRC_ROOT = Path(__file__).resolve().parents[1] / "src"
+SDK_ROOT = Path(__file__).resolve().parents[1]
 
 EXTENSION = """
-from agentstudio_extension import serve
+from py_sdk import serve
 
 @serve.handler("echo")
 def echo(ctx, params):
@@ -35,7 +35,7 @@ class Interactive:
 
     def __init__(self, script: str = EXTENSION) -> None:
         env = dict(os.environ)
-        env["PYTHONPATH"] = str(SRC_ROOT)
+        env["PYTHONPATH"] = str(SDK_ROOT)
         self.process = subprocess.Popen(
             [sys.executable, "-c", script],
             stdin=subprocess.PIPE,
@@ -105,7 +105,7 @@ def test_unknown_method_reports_error_without_closing_the_link() -> None:
 def test_native_import_in_handler_survives_an_open_stdin() -> None:
     script = """
 import numpy
-from agentstudio_extension import serve
+from py_sdk import serve
 
 @serve.handler("native")
 def native(ctx, params):

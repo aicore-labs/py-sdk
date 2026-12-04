@@ -6,7 +6,7 @@ import threading
 
 import pytest
 
-from agentstudio_extension.context import ENV_PREFIX, Context, ProcessEnv, SessionState
+from py_sdk.context import ENV_PREFIX, Context, ProcessEnv, SessionState
 
 
 def make_context(call_id=1, method="quotes.get", state=None):

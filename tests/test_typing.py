@@ -10,10 +10,10 @@ from typing import TypedDict, cast
 
 import pytest
 
-import agentstudio_extension
-from agentstudio_extension import Context, RpcError, serve
-from agentstudio_extension.server import Serve
-from agentstudio_extension.testing import run_session
+import py_sdk
+from py_sdk import Context, RpcError, serve
+from py_sdk.server import Serve
+from py_sdk.testing import run_session
 
 SDK_ROOT = Path(__file__).resolve().parents[1]
 TYPED_FIXTURE = SDK_ROOT / "tests" / "typing" / "fixtures_typed.py"
@@ -48,8 +48,8 @@ def echo_frame(call_id, params):
 
 def test_typing_symbols_are_exported():
     for name in ("ParamsT", "ResultT", "TypedHandler", "TypedHandlerT"):
-        assert name in agentstudio_extension.__all__, f"{name} missing from __all__"
-        assert getattr(agentstudio_extension, name) is not None
+        assert name in py_sdk.__all__, f"{name} missing from __all__"
+        assert getattr(py_sdk, name) is not None
 
 
 def test_decorating_a_typed_handler_returns_the_same_function_and_dispatches(typed_server):

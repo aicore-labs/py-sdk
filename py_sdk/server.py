@@ -61,7 +61,7 @@ class Server:
     """One extension process speaking as-ext v1 over stdio NDJSON.
 
     ``stdin``/``stdout``/``stderr`` default to the real process streams; inject
-    them to run a session in-process (see :func:`agentstudio_extension.testing.run_session`).
+    them to run a session in-process (see :func:`py_sdk.testing.run_session`).
     When ``stdout`` is not injected, file descriptor 1 is duplicated as the protocol
     stream and then pointed at stderr, so a stray ``print`` cannot corrupt frames.
     """

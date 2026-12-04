@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import time
 
-from agentstudio_extension import server as server_module
-from agentstudio_extension.testing import canonical_handlers, run_session
+from py_sdk import server as server_module
+from py_sdk.testing import canonical_handlers, run_session
 
 INIT = {
     "jsonrpc": "2.0",

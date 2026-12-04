@@ -6,9 +6,9 @@ import threading
 
 import pytest
 
-from agentstudio_extension import RpcError, Server
-from agentstudio_extension.errors import business
-from agentstudio_extension.testing import canonical_handlers, run_session
+from py_sdk import RpcError, Server
+from py_sdk.errors import business
+from py_sdk.testing import canonical_handlers, run_session
 
 
 def echo_frame(call_id, value):

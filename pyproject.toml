@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agentstudio-extension"
+name = "py-sdk"
 version = "0.1.0"
 description = "Zero-dependency Python SDK for Agent Studio extension processes speaking as-ext v1 over stdio NDJSON"
 readme = "README.md"
@@ -23,10 +23,10 @@ classifiers = [
 test = ["pytest>=7"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agentstudio_extension"]
+packages = ["py_sdk"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/agentstudio_extension", "tests", "README.md", "pyproject.toml"]
+include = ["py_sdk", "tests", "protocol", "README.md", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -34,8 +34,8 @@ testpaths = ["tests"]
 
 [tool.mypy]
 python_version = "3.10"
-files = ["src/agentstudio_extension", "tests/typing"]
-mypy_path = "src"
+files = ["py_sdk", "tests/typing"]
+mypy_path = "."
 check_untyped_defs = true
 disallow_untyped_defs = false
 no_implicit_optional = true

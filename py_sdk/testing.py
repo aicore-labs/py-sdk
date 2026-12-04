@@ -1,6 +1,6 @@
 """In-process harness for the SDK tests and for extension authors.
 
-``run_session`` feeds frames to a real :class:`~agentstudio_extension.Server`
+``run_session`` feeds frames to a real :class:`~py_sdk.Server`
 over in-memory pipes and returns everything it emitted, so a handler can be
 tested without spawning a process. It is intentionally not a mock: framing,
 dispatch, cancellation and shutdown all run for real.

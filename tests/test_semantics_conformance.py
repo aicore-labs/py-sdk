@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from agentstudio_extension.testing import canonical_handlers, run_session
+from py_sdk.testing import canonical_handlers, run_session
 
 CONFORMANCE_DIR = Path(__file__).resolve().parents[1] / "protocol" / "conformance"
 
@@ -55,7 +55,7 @@ def test_vectors_cover_the_four_canonical_handlers():
 
 
 def test_reserved_methods_are_not_bridge_handlers():
-    from agentstudio_extension.server import RESERVED_METHODS
+    from py_sdk.server import RESERVED_METHODS
 
     for name in ("initialize", "$/cancel", "$/progress", "$/shutdown"):
         assert name in RESERVED_METHODS

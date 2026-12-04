@@ -9,8 +9,8 @@ import threading
 
 import pytest
 
-from agentstudio_extension.server import Server
-from agentstudio_extension.testing import decode_frames
+from py_sdk.server import Server
+from py_sdk.testing import decode_frames
 
 
 def _start_server():
