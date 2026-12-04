@@ -53,7 +53,7 @@ raise business(-32011, "quota exceeded", {"limit": 10})   # -32010 and below
 
 ## Typed handlers
 
-`agentstudio-ext types . --lang python --out _types.py` generates `TypedDict`
+`aiext types . --lang python --out _types.py` generates `TypedDict`
 params/results from the manifest (`protocol/typed-sdk.md` §7). Import them
 and annotate the handler: `@serve.handler` returns the decorated function with its
 own signature, so mypy and pyright keep seeing the precise types instead of `Any`.
