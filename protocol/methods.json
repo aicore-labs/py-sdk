@@ -1,0 +1,98 @@
+{
+  "protocol": 1,
+  "handshake": {
+    "hello": "ext/hello",
+    "init": "host/init",
+    "ready": "ext/ready",
+    "theme": "host/theme"
+  },
+  "uiToHost": [
+    {
+      "method": "host/storage.get",
+      "permission": "permissions.storage==host"
+    },
+    {
+      "method": "host/storage.set",
+      "permission": "permissions.storage==host"
+    },
+    {
+      "method": "host/storage.delete",
+      "permission": "permissions.storage==host"
+    },
+    {
+      "method": "host/openExternal",
+      "permission": "permissions.openExternal"
+    },
+    {
+      "method": "host/notifications.show",
+      "permission": "permissions.notifications"
+    },
+    {
+      "method": "host/window.popout",
+      "permission": "ui.allowPopout!=false"
+    },
+    {
+      "method": "host/window.dock",
+      "permission": "none"
+    },
+    {
+      "method": "host/settings.get",
+      "permission": "none"
+    },
+    {
+      "method": "host/window.state.get",
+      "permission": "none"
+    },
+    {
+      "method": "host/window.state.set",
+      "permission": "none"
+    },
+    {
+      "method": "host/llm.models",
+      "permission": "permissions.llm"
+    },
+    {
+      "method": "host/llm.chat",
+      "permission": "permissions.llm"
+    }
+  ],
+  "processToHost": [
+    {
+      "method": "host/llm.models",
+      "permission": "permissions.llm"
+    },
+    {
+      "method": "host/llm.chat",
+      "permission": "permissions.llm"
+    }
+  ],
+  "hostToUI": [
+    {
+      "method": "ui/tool.call"
+    }
+  ],
+  "process": {
+    "initialize": "initialize",
+    "shutdown": "$/shutdown",
+    "cancel": "$/cancel",
+    "progress": "$/progress",
+    "serviceReadyDefault": "service.ready"
+  },
+  "errors": {
+    "-32700": "parse error",
+    "-32600": "invalid request",
+    "-32601": "method not found or unauthorized",
+    "-32602": "invalid params",
+    "-32603": "internal error",
+    "-32001": "timeout",
+    "-32002": "cancelled",
+    "-32003": "process unavailable",
+    "-32004": "resource limit",
+    "-32005": "ui not open",
+    "-32010": "business error floor"
+  },
+  "limits": {
+    "frameBytes": 4194304,
+    "toolResultBytes": 1048576
+  }
+}

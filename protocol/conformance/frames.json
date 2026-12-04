@@ -1,0 +1,219 @@
+{
+  "protocol": 1,
+  "transport": "ndjson",
+  "notes": [
+    "stream holds the byte chunks in arrival order, before newline splitting.",
+    "expect.frames is the number of complete frames the reader must extract.",
+    "expect.outcomes has one entry per extracted frame, in order.",
+    "Outcome kinds: request, notification, response, reject, host-rejects-request, fatal.",
+    "severity=must is a hard requirement; severity=should is the strict outcome the reference host reader relaxes for robustness."
+  ],
+  "cases": [
+    {
+      "name": "single complete frame",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"echo\",\"params\":{\"value\":1}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "request", "id": 1, "method": "echo" }]
+      }
+    },
+    {
+      "name": "two frames in one chunk",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"echo\"}\n{\"jsonrpc\":\"2.0\",\"method\":\"watch.changed\"}\n"],
+      "expect": {
+        "frames": 2,
+        "outcomes": [
+          { "kind": "request", "id": 1, "method": "echo" },
+          { "kind": "notification", "method": "watch.changed" }
+        ]
+      }
+    },
+    {
+      "name": "frame split across two chunks",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":2,", "\"method\":\"echo\",\"params\":{}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "request", "id": 2, "method": "echo" }]
+      },
+      "notes": "Partial lines must be buffered until the newline arrives."
+    },
+    {
+      "name": "frame split mid multibyte character",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"echo\",\"params\":{\"value\":\"\u4e2d", "\u6587\"}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "request", "id": 3, "method": "echo" }]
+      },
+      "notes": "Reassemble at the byte level; never split the stream on characters."
+    },
+    {
+      "name": "frame terminated by eof without newline",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"echo\"}"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "request", "id": 4, "method": "echo" }]
+      }
+    },
+    {
+      "name": "empty lines are ignored",
+      "severity": "must",
+      "stream": ["\n\n{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"echo\"}\n\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "request", "id": 5, "method": "echo" }]
+      }
+    },
+    {
+      "name": "invalid json frame",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\n", "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"echo\"}\n"],
+      "expect": {
+        "frames": 2,
+        "outcomes": [
+          { "kind": "reject", "error": { "code": -32700, "message": "parse error" } },
+          { "kind": "request", "id": 7, "method": "echo" }
+        ]
+      },
+      "notes": "A bad frame must not kill the stream; the next complete line is still dispatched."
+    },
+    {
+      "name": "non object frame",
+      "severity": "must",
+      "stream": ["[1,2,3]\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "reject", "error": { "code": -32600, "message": "invalid request" } }]
+      }
+    },
+    {
+      "name": "scalar frame",
+      "severity": "must",
+      "stream": ["\"echo\"\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "reject", "error": { "code": -32600, "message": "invalid request" } }]
+      }
+    },
+    {
+      "name": "missing jsonrpc field",
+      "severity": "should",
+      "stream": ["{\"id\":8,\"method\":\"echo\",\"params\":{}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "reject", "error": { "code": -32600, "message": "invalid request" } }]
+      },
+      "notes": "Strict readers answer -32600. The reference host reader identifies the frame by method/id and tolerates the missing version field."
+    },
+    {
+      "name": "wrong jsonrpc version",
+      "severity": "should",
+      "stream": ["{\"jsonrpc\":\"1.0\",\"id\":9,\"method\":\"echo\"}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "reject", "error": { "code": -32600, "message": "invalid request" } }]
+      }
+    },
+    {
+      "name": "integer id",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":10,\"method\":\"echo\"}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "request", "id": 10, "method": "echo" }]
+      }
+    },
+    {
+      "name": "string id",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":\"ui-1\",\"method\":\"echo\"}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "request", "id": "ui-1", "method": "echo" }]
+      }
+    },
+    {
+      "name": "null id is a notification",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"watch.changed\"}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "notification", "method": "watch.changed" }]
+      },
+      "notes": "JSON-RPC 2.0 treats id:null the same as an absent id: never answer it."
+    },
+    {
+      "name": "absent id is a notification",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"method\":\"watch.changed\",\"params\":{\"symbol\":\"600519\"}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "notification", "method": "watch.changed" }]
+      }
+    },
+    {
+      "name": "boolean id is invalid",
+      "severity": "should",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":true,\"method\":\"echo\"}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "reject", "error": { "code": -32600, "message": "invalid request" } }]
+      },
+      "notes": "id must be a string, a number or null."
+    },
+    {
+      "name": "response frame for a pending request",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":11,\"result\":{\"value\":\"ok\"}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "response", "id": 11 }]
+      },
+      "notes": "A frame without method is a response; match it by id and never dispatch it as a request."
+    },
+    {
+      "name": "error response frame",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":12,\"error\":{\"code\":-32603,\"message\":\"internal error\"}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "response", "id": 12, "error": { "code": -32603 } }]
+      }
+    },
+    {
+      "name": "process request to host is refused",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"id\":13,\"method\":\"host/storage.get\",\"params\":{\"key\":\"x\"}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "host-rejects-request", "id": 13, "error": { "code": -32601 } }]
+      },
+      "notes": "Processes must not call the host; the host answers -32601 and never fulfils the call."
+    },
+    {
+      "name": "unsolicited progress for unknown id",
+      "severity": "must",
+      "stream": ["{\"jsonrpc\":\"2.0\",\"method\":\"$/progress\",\"params\":{\"id\":\"999\",\"percent\":10}}\n"],
+      "expect": {
+        "frames": 1,
+        "outcomes": [{ "kind": "notification", "method": "$/progress" }]
+      },
+      "notes": "Parsed as a notification; the host drops it because no call with that id is pending."
+    },
+    {
+      "name": "oversized frame",
+      "severity": "must",
+      "bytes": 4194305,
+      "stream": [],
+      "expect": {
+        "frames": 0,
+        "outcomes": [{ "kind": "fatal", "error": { "code": -32004, "message": "resource limit" } }]
+      },
+      "notes": "Generate a single line of frameBytes+1 ASCII bytes. The reader must stop and close the link instead of buffering without bound."
+    }
+  ]
+}

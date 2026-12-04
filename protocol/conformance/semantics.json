@@ -1,0 +1,179 @@
+{
+  "protocol": 1,
+  "transport": "ndjson",
+  "notes": [
+    "ids are illustrative; use your own generated ids and map the asserted id to the one you sent.",
+    "error.message must equal the canonical text from methods.json.",
+    "error.data is compared only when the vector contains it.",
+    "steps are executed in order against a freshly started implementation unless the scenario says otherwise."
+  ],
+  "handlers": [
+    {
+      "name": "echo",
+      "request": { "method": "echo", "params": "object" },
+      "behaviour": "returns params verbatim as result; non-object params fail with -32602"
+    },
+    {
+      "name": "fail",
+      "request": { "method": "fail", "params": "any" },
+      "behaviour": "always answers JSON-RPC error -32603 and never a result"
+    },
+    {
+      "name": "slow",
+      "request": { "method": "slow", "params": "any" },
+      "behaviour": "waits for $/cancel for its request id, then answers -32002; never completes on its own during the test"
+    },
+    {
+      "name": "progress",
+      "request": { "method": "progress", "params": "any" },
+      "behaviour": "emits exactly one $/progress notification (percent 50, message 'half way', stage 'work') then returns {\"ok\":true}"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "initialize handshake",
+      "steps": [
+        {
+          "send": {
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "protocol": 1,
+              "extension": { "id": "com.example.conformance", "version": "0.0.1" },
+              "host": { "name": "Agent Studio" }
+            }
+          }
+        },
+        { "expectSilence": { "ms": 50 } },
+        {
+          "send": { "jsonrpc": "2.0", "id": "i1", "method": "echo", "params": { "ready": true } }
+        },
+        {
+          "expect": { "jsonrpc": "2.0", "id": "i1", "result": { "ready": true } }
+        }
+      ],
+      "notes": "initialize is a notification: no response frame. A second initialize with identical params must not fail or double-register handlers."
+    },
+    {
+      "name": "echo",
+      "steps": [
+        {
+          "send": { "jsonrpc": "2.0", "id": "s1", "method": "echo", "params": { "value": "hello" } }
+        },
+        {
+          "expect": { "jsonrpc": "2.0", "id": "s1", "result": { "value": "hello" } }
+        }
+      ]
+    },
+    {
+      "name": "unknown method",
+      "steps": [
+        {
+          "send": { "jsonrpc": "2.0", "id": "s2", "method": "missing.method", "params": {} }
+        },
+        {
+          "expect": {
+            "jsonrpc": "2.0",
+            "id": "s2",
+            "error": { "code": -32601, "message": "method not found or unauthorized" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid params",
+      "steps": [
+        {
+          "send": { "jsonrpc": "2.0", "id": "s3", "method": "echo", "params": [] }
+        },
+        {
+          "expect": {
+            "jsonrpc": "2.0",
+            "id": "s3",
+            "error": { "code": -32602, "message": "invalid params" }
+          }
+        }
+      ],
+      "notes": "echo requires an object; an array is invalid params, not a parse error."
+    },
+    {
+      "name": "fail handler",
+      "steps": [
+        {
+          "send": { "jsonrpc": "2.0", "id": "s4", "method": "fail", "params": { "reason": "boom" } }
+        },
+        {
+          "expect": {
+            "jsonrpc": "2.0",
+            "id": "s4",
+            "error": { "code": -32603, "message": "internal error" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "progress then result",
+      "steps": [
+        {
+          "send": { "jsonrpc": "2.0", "id": "s5", "method": "progress", "params": { "steps": 1 } }
+        },
+        {
+          "expect": {
+            "jsonrpc": "2.0",
+            "method": "$/progress",
+            "params": { "id": "s5", "percent": 50, "message": "half way", "stage": "work" }
+          }
+        },
+        {
+          "expect": { "jsonrpc": "2.0", "id": "s5", "result": { "ok": true } }
+        }
+      ],
+      "notes": "$/progress is a notification and must arrive before the result for the same id."
+    },
+    {
+      "name": "cancel slow call",
+      "steps": [
+        {
+          "send": { "jsonrpc": "2.0", "id": "s6", "method": "slow", "params": {} }
+        },
+        { "expectSilence": { "ms": 100 } },
+        {
+          "send": { "jsonrpc": "2.0", "method": "$/cancel", "params": { "id": "s6" } }
+        },
+        {
+          "expect": {
+            "jsonrpc": "2.0",
+            "id": "s6",
+            "error": { "code": -32002, "message": "cancelled" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel unknown id is a no-op",
+      "steps": [
+        {
+          "send": { "jsonrpc": "2.0", "method": "$/cancel", "params": { "id": "never-issued" } }
+        },
+        { "expectSilence": { "ms": 50 } },
+        {
+          "send": { "jsonrpc": "2.0", "id": "s7", "method": "echo", "params": { "value": 1 } }
+        },
+        {
+          "expect": { "jsonrpc": "2.0", "id": "s7", "result": { "value": 1 } }
+        }
+      ],
+      "notes": "Cancelling an unknown id must not error, log a response frame or disturb later calls."
+    },
+    {
+      "name": "shutdown",
+      "steps": [
+        {
+          "send": { "jsonrpc": "2.0", "method": "$/shutdown" }
+        },
+        { "expectExit": { "code": 0, "withinMs": 5000 } }
+      ],
+      "notes": "The host closes stdin after $/shutdown; the process must exit without emitting further stdout frames."
+    }
+  ]
+}
