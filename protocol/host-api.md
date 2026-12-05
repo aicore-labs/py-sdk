@@ -20,7 +20,6 @@ Wails 服务名 `extension`，Go 类型 `*extensionbiz.Service`。
 | `Disable` | `id string` | `ExtensionView` |
 | `Update` | `path string` | `ExtensionView` |
 | `Reorder` | `ids []string` | `bool` |
-| `StartDevWatch` | — | `bool` |
 | `ProcessStates` | — | `[]ProcessStateView` |
 | `StartProcess` | `id string` | `bool` |
 | `StopProcess` | `id string` | `bool` |
