@@ -9,8 +9,8 @@ import threading
 
 import pytest
 
-from py_sdk.server import Server
-from py_sdk.testing import decode_frames
+from aicore_py_sdk.server import Server
+from aicore_py_sdk.testing import decode_frames
 
 
 def _start_server():

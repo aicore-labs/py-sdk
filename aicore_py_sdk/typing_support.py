@@ -3,7 +3,7 @@
 ``aiext types <dir> --lang python --out _types.py`` (see
 ``protocol/typed-sdk.md`` section 7) emits ``TypedDict`` classes for a
 manifest's params and results. Annotate a handler with a generated pair and the
-:meth:`~py_sdk.server.Serve.handler` overload returns the
+:meth:`~aicore_py_sdk.server.Serve.handler` overload returns the
 decorated function unchanged, so mypy or pyright keep inspecting the precise
 signature instead of falling back to ``Any``:
 

@@ -1,7 +1,7 @@
 """Request dispatch: pending map, bounded worker pool, ``$/cancel``.
 
 The dispatcher answers inbound requests. Outbound host requests are owned by
-:mod:`py_sdk.host` and are limited to the methods advertised by
+:mod:`aicore_py_sdk.host` and are limited to the methods advertised by
 the host. ``params`` are passed to the handler untouched, so shape validation
 (for example "``echo`` needs an object") belongs to the handler, not to the SDK.
 """

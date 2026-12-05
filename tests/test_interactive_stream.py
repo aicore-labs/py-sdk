@@ -20,7 +20,7 @@ import pytest
 SDK_ROOT = Path(__file__).resolve().parents[1]
 
 EXTENSION = """
-from py_sdk import serve
+from aicore_py_sdk import serve
 
 @serve.handler("echo")
 def echo(ctx, params):
@@ -105,7 +105,7 @@ def test_unknown_method_reports_error_without_closing_the_link() -> None:
 def test_native_import_in_handler_survives_an_open_stdin() -> None:
     script = """
 import numpy
-from py_sdk import serve
+from aicore_py_sdk import serve
 
 @serve.handler("native")
 def native(ctx, params):

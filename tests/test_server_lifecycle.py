@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import time
 
-from py_sdk import server as server_module
-from py_sdk.testing import canonical_handlers, run_session
+from aicore_py_sdk import server as server_module
+from aicore_py_sdk.testing import canonical_handlers, run_session
 
 INIT = {
     "jsonrpc": "2.0",

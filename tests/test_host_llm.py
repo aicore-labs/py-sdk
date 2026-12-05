@@ -7,9 +7,9 @@ import time
 
 import pytest
 
-from py_sdk.errors import METHOD_NOT_FOUND, TIMEOUT, RpcError
-from py_sdk.host import HostClient
-from py_sdk.llm import LLMChatRequest, chat, models
+from aicore_py_sdk.errors import METHOD_NOT_FOUND, TIMEOUT, RpcError
+from aicore_py_sdk.host import HostClient
+from aicore_py_sdk.llm import LLMChatRequest, chat, models
 
 
 class FakeWriter:

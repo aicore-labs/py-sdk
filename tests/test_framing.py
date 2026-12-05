@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from py_sdk.framing import (
+from aicore_py_sdk.framing import (
     DEFAULT_MAX_FRAME_BYTES,
     KIND_NOTIFICATION,
     KIND_REJECT,

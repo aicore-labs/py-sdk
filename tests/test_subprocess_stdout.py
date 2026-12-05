@@ -20,7 +20,7 @@ NOISY_EXTENSION = textwrap.dedent(
     """
     import sys
 
-    from py_sdk import serve
+    from aicore_py_sdk import serve
 
     @serve.handler("noisy")
     def noisy(ctx, params):
@@ -34,7 +34,7 @@ NOISY_EXTENSION = textwrap.dedent(
 
 MISMATCH_EXTENSION = textwrap.dedent(
     """
-    from py_sdk import serve
+    from aicore_py_sdk import serve
 
     serve.run()
     """
@@ -103,7 +103,7 @@ def test_fatal_oversized_frame_exits_non_zero():
 def test_package_exports_the_documented_names():
     env = dict(os.environ)
     env["PYTHONPATH"] = str(SDK_ROOT)
-    code = "import py_sdk as m; print(','.join(sorted(m.__all__)))"
+    code = "import aicore_py_sdk as m; print(','.join(sorted(m.__all__)))"
     completed = subprocess.run([sys.executable, "-c", code], capture_output=True, env=env, timeout=30)
 
     assert completed.returncode == 0

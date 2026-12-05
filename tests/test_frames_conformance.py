@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from py_sdk.errors import INVALID_REQUEST, MESSAGES, METHOD_NOT_FOUND
-from py_sdk.framing import (
+from aicore_py_sdk.errors import INVALID_REQUEST, MESSAGES, METHOD_NOT_FOUND
+from aicore_py_sdk.framing import (
     DEFAULT_MAX_FRAME_BYTES,
     KIND_NOTIFICATION,
     KIND_REQUEST,

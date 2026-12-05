@@ -6,9 +6,9 @@ import threading
 
 import pytest
 
-from py_sdk import RpcError, Server
-from py_sdk.errors import business
-from py_sdk.testing import canonical_handlers, run_session
+from aicore_py_sdk import RpcError, Server
+from aicore_py_sdk.errors import business
+from aicore_py_sdk.testing import canonical_handlers, run_session
 
 
 def echo_frame(call_id, value):
