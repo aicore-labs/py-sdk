@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aicore-py-sdk"
-version = "0.1.0"
+version = "0.1.1"
 description = "Zero-dependency Python SDK for Agent Studio extension processes speaking as-ext v1 over stdio NDJSON"
 readme = "README.md"
 requires-python = ">=3.10"
